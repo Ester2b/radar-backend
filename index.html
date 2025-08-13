@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Empreendedor</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+    <h1>Radar Empreendedor</h1>
+    <p>Entenda seu cliente. Crie oportunidades.</p>
+  </header>
+
+  <section>
+    <h2>📊 Perfil dos Clientes</h2>
+    <div class="card">
+      <label>Gênero predominante</label>
+      <input type="text" placeholder="Masculino, Feminino, Ambos..." />
+      <label>Faixa etária</label>
+      <input type="text" placeholder="Ex: 25-40 anos" />
+      <label>Renda média</label>
+      <input type="text" placeholder="Ex: R$ 2.000 - R$ 5.000" />
+      <label>Profissões mais comuns</label>
+      <textarea rows="2" placeholder="Setores ou cargos mais frequentes"></textarea>
+    </div>
+
+    <h2>🔍 Necessidades dos Clientes</h2>
+    <div class="card">
+      <label>Problemas enfrentados</label>
+      <textarea rows="2"></textarea>
+      <label>Lacunas no mercado</label>
+      <textarea rows="2"></textarea>
+      <label>Tendências do setor</label>
+      <textarea rows="2"></textarea>
+      <label>Preferências de consumo</label>
+      <textarea rows="2"></textarea>
+      <label>Inovação possível</label>
+      <textarea rows="2"></textarea>
+    </div>
+
+    <h2>🛒 Hábitos de Consumo</h2>
+    <div class="card">
+      <label>Características valorizadas</label>
+      <textarea rows="2"></textarea>
+      <label>Preço como fator decisivo</label>
+      <textarea rows="2"></textarea>
+      <label>Estrutura digital ou física</label>
+      <textarea rows="2"></textarea>
+      <label>Localização e acessibilidade</label>
+      <textarea rows="2"></textarea>
+      <label>Tipo de atendimento preferido</label>
+      <textarea rows="2"></textarea>
+      <label>Canais de divulgação mais eficazes</label>
+      <textarea rows="2"></textarea>
+    </div>
+
+    <h2>🤖 Assistente Empreendedor IA</h2>
+    <div class="card">
+      <label>Digite sua pergunta:</label>
+      <textarea id="perguntaIA" rows="3" placeholder="Ex: Quais são as tendências de mercado para 2025?"></textarea>
+      <button onclick="consultarIA()">Consultar IA</button>
+      <p id="respostaIA" style="margin-top:1rem; font-style:italic;"></p>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Radar Empreendedor</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    async function consultarIA() {
+      const pergunta = document.getElementById("perguntaIA").value;
+      const respostaEl = document.getElementById("respostaIA");
+      respostaEl.innerText = "Consultando IA...";
+
+      try {
+        const response = await axios.post("http://localhost:3000/consultar", {
+          pergunta: pergunta
+        });
+        respostaEl.innerText = response.data.resposta;
+      } catch (error) {
+        respostaEl.innerText = "Erro ao consultar IA.";
+        console.error(error);
+      }
+    }
+
+    function gerarPerguntaAutomatica() {
+      const campos = document.querySelectorAll("input, textarea");
+      let resumo = "";
+
+      campos.forEach((campo) => {
+        const label = campo.previousElementSibling?.innerText;
+        const valor = campo.value.trim();
+        if (label && valor) {
+          resumo += `${label}: ${valor}\n`;
+        }
+      });
+
+      return `Com base nas seguintes informações sobre o público-alvo:\n${resumo}\nQuais oportunidades de negócio podem ser exploradas?`;
+    }
+
+    async function sugestaoAutomaticaIA() {
+      const pergunta = gerarPerguntaAutomatica();
+      const respostaEl = document.getElementById("respostaIA");
+      respostaEl.innerText = "Gerando sugestões personalizadas...";
+
+      try {
+        const response = await axios.post("http://localhost:3000/consultar", {
+          pergunta: pergunta
+        });
+        respostaEl.innerText = response.data.resposta;
+      } catch (error) {
+        respostaEl.innerText = "Erro ao gerar sugestões.";
+        console.error(error);
+      }
+    }
+
+    function salvarDados() {
+      const campos = document.querySelectorAll("input, textarea");
+      campos.forEach((campo, index) => {
+        localStorage.setItem(`campo${index}`, campo.value);
+      });
+      alert("Dados salvos com sucesso!");
+    }
+
+    window.onload = () => {
+      const campos = document.querySelectorAll("input, textarea");
+      campos.forEach((campo, index) => {
+        const valor = localStorage.getItem(`campo${index}`);
+        if (valor) campo.value = valor;
+      });
+    };
+  </script>
+
+  <div style="text-align:center; margin-top:2rem;">
+    <button onclick="salvarDados()" style="padding:0.7rem 1.5rem; background:#0077cc; color:white; border:none; border-radius:5px; font-size:1rem;">
+      💾 Salvar Dados
+    </button>
+  </div>
+
+  <div style="text-align:center; margin-top:1rem;">
+    <button onclick="sugestaoAutomaticaIA()" style="padding:0.7rem 1.5rem; background:#28a745; color:white; border:none; border-radius:5px; font-size:1rem;">
+      💡 Gerar Sugestões com IA
+    </button>
+  </div>
+</body>
+</html>
